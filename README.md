@@ -56,6 +56,7 @@ $client = new AiUtils('ak-dev-YOUR_KEY', new AiUtilsOptions(
 | `teams`         | `create`, `list`, `get`, `addMember`, `removeMember`, `assignKey`, `listKeys` |
 | `usage`         | `requests`, `byKey`, `analyticsDaily`, `analyticsByModel`, `analyticsByProvider`, `analyticsTopEndpoints` |
 | `referrals`     | `status`, `enroll`, `claim` |
+| `quantum`       | `backends`, `submitCircuit`, `getCircuit`, `anneal` |
 
 ## Streaming
 
@@ -110,6 +111,59 @@ Wallet transactions and webhook deliveries support auto-pagination:
 $allTxns = $client->wallet->transactions(autoPaginate: true);
 // $allTxns['transactions'] contains ALL pages accumulated
 ```
+
+## Quantum
+
+Run quantum circuits and QUBO annealing on the DC API quantum surface.
+
+```php
+// List backends with real availability + billing model
+$backends = $client->quantum->backends();
+foreach ($backends['backends'] as $b) {
+    echo $b['name'] . ': available=' . ($b['is_available'] ? 'true' : 'false')
+        . ', billing=' . $b['cost_model']['billing'] . "\n";
+}
+
+// Submit a circuit on a backend (default "local")
+$job = $client->quantum->submitCircuit([
+    'backend'    => 'local',
+    'num_qubits' => 2,
+    'gates'      => [
+        ['type' => 'h', 'targets' => [0]],
+        ['type' => 'cx', 'targets' => [0, 1]],
+    ],
+    'shots'      => 1024,
+]);
+echo $job['job_id']; // "job_abc123"
+
+// Fetch the result (status, counts, dt_consumed)
+$result = $client->quantum->getCircuit($job['job_id']);
+echo $result['status'];     // "completed"
+print_r($result['result']); // counts keyed by bitstring
+
+// Solve a QUBO on the local QAOA engine
+$solution = $client->quantum->anneal([
+    'qubo'   => [[-1, 2], [2, -1]],
+    'p'      => 1,
+    'top_k'  => 1,
+]);
+```
+
+Gate shape is `{ "type": "<gate>", "targets": [<qubit>, ...] }`. Allowed types: `h`, `x`, `rx`,
+`ry`, `rz`, `cx`, `zz` — `rx`/`ry`/`rz`/`zz` also carry an `angle`; `cx`/`zz` take two targets
+`[control, target]`. Qubit 0 is the rightmost bit of a counts key.
+
+### Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/v1/quantum/backends` | List backends with availability + billing model |
+| POST | `/v1/quantum/circuits` | Submit a circuit |
+| GET | `/v1/quantum/circuits/{job_id}` | Fetch a circuit job (status, counts, `dt_consumed`) |
+| POST | `/v1/quantum/anneal` | Solve a QUBO on the local QAOA engine |
+
+`local` is free; `pennylane` and `braket` are paid per shot. `braket` is unavailable until AWS
+credentials are configured. A malformed gate returns HTTP 422; an unavailable backend returns 503.
 
 ## License
 

@@ -16,6 +16,7 @@ use AiUtils\Resources\Generations;
 use AiUtils\Resources\Images;
 use AiUtils\Resources\Messages;
 use AiUtils\Resources\Models;
+use AiUtils\Resources\Quantum;
 use AiUtils\Resources\Rag;
 use AiUtils\Resources\Referrals;
 use AiUtils\Resources\Teams;
@@ -104,6 +105,9 @@ final class AiUtils
     /** Developer referral program. */
     public readonly Referrals $referrals;
 
+    /** Quantum computing — backends, circuits, QUBO annealing. */
+    public readonly Quantum $quantum;
+
     public function __construct(string $apiKey, ?AiUtilsOptions $options = null)
     {
         if ($apiKey === '') {
@@ -141,5 +145,6 @@ final class AiUtils
         $this->teams = new Teams($this->transport);
         $this->usage = new Usage($this->transport);
         $this->referrals = new Referrals($this->transport);
+        $this->quantum = new Quantum($this->transport);
     }
 }
