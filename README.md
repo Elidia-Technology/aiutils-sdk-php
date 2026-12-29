@@ -1,8 +1,5 @@
 # AiUtils PHP SDK
 
-> **Build v1.0.0** — download `aiutils-php-1.0.0.zip` from the [GitHub Release](https://github.com/Elidia-Technology/aiutils-sdk-php/releases/tag/v1.0.0). Registry publishing (Packagist) is planned for a later stage.
-
-
 PHP client for the [AiUtils Developer API](https://developer.aiutils.io). Uses [Guzzle](https://docs.guzzlephp.org/) for HTTP.
 
 ## Install
