@@ -4,8 +4,11 @@ PHP client for the [AiUtils Developer API](https://developer.aiutils.io). Uses [
 
 ## Install
 
+> The package is not published to Packagist yet — install from the GitHub source.
+
 ```bash
-composer require aiutils/sdk
+composer config repositories.aiutils-sdk vcs https://github.com/Elidia-Technology/aiutils-sdk-php
+composer require aiutils/sdk:dev-main
 ```
 
 Requires PHP 8.1+.

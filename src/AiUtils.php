@@ -44,7 +44,7 @@ final class AiUtils
 {
     public const DEFAULT_BASE_URL = 'https://developer-api.aiutils.io';
     public const API_VERSION = '2026-07-01';
-    public const SDK_VERSION = '1.0.0';
+    public const SDK_VERSION = '1.2.0';
 
     private readonly HttpTransport $transport;
 
